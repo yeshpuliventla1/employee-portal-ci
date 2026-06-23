@@ -1,0 +1,45 @@
+Pipeline{
+    agent any
+    stages{
+        stage('Environment Info') {
+            steps{
+                sh '''
+                echo "current Folder"
+                whoami
+
+                echo "current directory"
+                pwd
+
+                echo "Workspace Contents: "
+                ls -ltr
+                '''
+            }
+        }
+
+        stage('Validation') {
+            steps{
+                sh '''
+                chmod +x tests/validate.sh
+                ./tests/vslidate.sh
+                '''
+            }
+        }
+
+        stage('Compile') {
+            steps{
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Package') {
+            steps{
+                sh 'mvn package'
+            }
+        }
+    }
+
+    post {
+        success{echo 'Build Successful'}
+        failure{echo 'Build failure'}
+    }
+} 
